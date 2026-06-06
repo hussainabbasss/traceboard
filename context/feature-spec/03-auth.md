@@ -10,8 +10,7 @@ Create an `.env.local` file in the root directory to securely house your Clerk c
 
 ### Requirements:
 
-1. Add the public publishable key: `pk_test_d2hvbGUtcG9ueS05OS5jbGVyay5hY2NvdW50cy5kZXYk`
-2. Add the private secret API key: `sk_test_pqlmoKzqLe0LsgzIbYs7CWgoLfhvhHlEVHHZR7p595`
+
 3. Define the routing redirects for authentication fallback loops:
 * `NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in`
 * `NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up`
