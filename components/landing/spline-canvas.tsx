@@ -8,7 +8,7 @@ import { getSceneState } from "@/components/landing/scroll-visual";
 import { cn } from "@/lib/utils";
 
 const Spline = dynamic(
-  () => import("@splinetool/react-spline").then((mod) => mod.default),
+  () => import("@splinetool/react-spline/next").then((mod) => mod.default),
   {
     ssr: false,
     loading: () => <SplineSkeleton />,
