@@ -7,6 +7,19 @@ export interface ProjectSummary {
   name: string;
 }
 
+export interface OverviewPersonalProject {
+  id: string;
+  name: string;
+  updatedAt: Date;
+}
+
+export interface OverviewSharedProject {
+  id: string;
+  name: string;
+  updatedAt: Date;
+  ownerLabel: string;
+}
+
 export async function getProjectsForUserId(
   userId: string
 ): Promise<ProjectSummary[]> {
@@ -79,6 +92,61 @@ export async function getProjectForCurrentUser(
     });
   } catch {
     return null;
+  }
+}
+
+export async function getOverviewPersonalProjectsForCurrentUser(): Promise<
+  OverviewPersonalProject[]
+> {
+  const { userId } = await auth();
+
+  if (!userId) {
+    return [];
+  }
+
+  try {
+    return await db.project.findMany({
+      where: { ownerId: userId },
+      select: { id: true, name: true, updatedAt: true },
+      orderBy: { updatedAt: "desc" },
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function getOverviewSharedProjectsForCurrentUser(): Promise<
+  OverviewSharedProject[]
+> {
+  const { userId } = await auth();
+
+  if (!userId) {
+    return [];
+  }
+
+  try {
+    const projects = await db.project.findMany({
+      where: {
+        members: { some: { userId } },
+        ownerId: { not: userId },
+      },
+      select: {
+        id: true,
+        name: true,
+        updatedAt: true,
+        owner: { select: { email: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+    });
+
+    return projects.map((project) => ({
+      id: project.id,
+      name: project.name,
+      updatedAt: project.updatedAt,
+      ownerLabel: project.owner.email,
+    }));
+  } catch {
+    return [];
   }
 }
 

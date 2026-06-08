@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import {
+  playJoinCallSound,
+  playLeaveCallSound,
+} from "@/lib/voice/call-sounds";
+import {
   applyRemoteAnswer,
   applyRemoteIceCandidate,
   applyRemoteOffer,
@@ -295,12 +299,19 @@ function useVoiceConnect() {
           await connectToPeer(other.id);
         }
       }
+
+      playJoinCallSound();
     } catch (error) {
       console.error("[voice:join]", error);
     }
   }, [connectToPeer, others, updateMyPresence, updateVoicePresence]);
 
   const leaveCall = useCallback(() => {
+    if (!isJoinedRef.current) {
+      return;
+    }
+
+    playLeaveCallSound();
     cleanupVoiceSession();
   }, [cleanupVoiceSession]);
 
