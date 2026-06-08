@@ -33,6 +33,7 @@ function DocumentRoomProvider({
         textCaret: null,
         isTyping: false,
         typingBlockId: null,
+        voiceState: null,
       }}
       initialStorage={createEmptyWorkspaceStorage}
     >

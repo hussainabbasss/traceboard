@@ -15,6 +15,7 @@ import type {
   StoredCanvasStroke,
   StoredCanvasTextLabel,
 } from "@/lib/canvas-types";
+import type { VoicePresenceState } from "@/types/voice";
 
 export type WorkspacePresence = JsonObject & {
   cursor: { x: number; y: number } | null;
@@ -27,6 +28,7 @@ export type WorkspacePresence = JsonObject & {
   } | null;
   isTyping: boolean;
   typingBlockId: string | null;
+  voiceState: VoicePresenceState | null;
 };
 
 export type StoredWorkspaceTab = LsonObject & {
@@ -70,6 +72,14 @@ export type ContextConfigSyncEvent = JsonObject & {
   updatedAt: string;
 };
 
+export type VoiceSignalingEvent = JsonObject & {
+  type: "VOICE_SIGNAL";
+  signalType: "offer" | "answer" | "ice";
+  fromUserId: string;
+  toUserId: string;
+  payload: string;
+};
+
 const client = createClient({
   authEndpoint: "/api/liveblocks-auth",
 });
@@ -88,7 +98,7 @@ export const {
   WorkspacePresence,
   WorkspaceStorage,
   WorkspaceUserMeta,
-  WorkspaceTabSyncEvent | ContextConfigSyncEvent
+  WorkspaceTabSyncEvent | ContextConfigSyncEvent | VoiceSignalingEvent
 >(client);
 
 export const { LiveblocksProvider } = createLiveblocksContext(client);

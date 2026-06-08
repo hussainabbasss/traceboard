@@ -1,6 +1,6 @@
 "use client";
 
-import { UserButton } from "@clerk/nextjs";
+import { ClerkLoaded, UserButton } from "@clerk/nextjs";
 import {
   Menu,
   PanelLeftClose,
@@ -9,7 +9,10 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { clerkAppearance, userButtonAppearance } from "@/lib/clerk-appearance";
+import {
+  userButtonAppearance,
+  userProfileAppearance,
+} from "@/lib/clerk-appearance";
 import { cn } from "@/lib/utils";
 
 interface EditorNavbarProps {
@@ -76,10 +79,12 @@ function EditorNavbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <UserButton
-          appearance={userButtonAppearance}
-          userProfileProps={{ appearance: clerkAppearance }}
-        />
+        <ClerkLoaded>
+          <UserButton
+            appearance={userButtonAppearance}
+            userProfileProps={{ appearance: userProfileAppearance }}
+          />
+        </ClerkLoaded>
       </div>
     </header>
   );

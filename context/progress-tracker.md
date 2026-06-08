@@ -26,7 +26,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - **10 Context Settings Engine** — `lib/context-config.ts` (defaults, progress-tracker template, roadmap parser), `app/actions/context-config.ts` (get/save/initialize), Context Configuration tab in project settings with 5 editable directive fields, `TransformationRule` persistence, static `progress-tracker.md` reset + dynamic `roadmap.md` generation on save, Liveblocks `CONTEXT_CONFIG_UPDATED` broadcast sync via `use-context-config-sync.ts`, context config initialized on project creation
 - **11 UI (Landing)** — Public scrollytelling landing at `/` (no auth redirect); glassmorphism `LandingNav` with auth-aware Docs/Log in/Sign up routing; GSAP `ScrollTrigger` scroll-linked 3D scene (`components/landing/`*) with CSS narrative fallback + optional `NEXT_PUBLIC_SPLINE_SCENE_URL` Spline canvas; four narrative blocks (hero, multiplayer, context engine, editor hand-off); copyable `npm i -g traceboard` terminal block; `/docs` quick-start page; middleware public routes for `/` and `/docs`
 - **12 Context Generation** — `lib/generate-context.ts` (Gemini `gemini-2.5-flash` single-pass delimiter parsing, project-name-aware prompt that forbids Traceboard/platform content, neutral UI boilerplate), `lib/serialize-canvas.ts`, `lib/serialize-documents.ts` (BlockNote JSON → markdown), `lib/fetch-project-canvas.ts` (Liveblocks Node canvas read), `lib/fetch-project-documents.ts` (Prisma `DOCUMENT` content), `lib/validate-generation-input.ts` (requires canvas or document content), `lib/static-context-templates.ts`, `lib/project-context-config.ts`, `/api/generate-context` (Clerk auth + project ownership + `project.name`), `context-generation-dialog.tsx` (animated compilation bar, 6-file tabbed preview, per-tab Copy Code, Traceboard CLI callout), **Convert to Context** button in Context Configuration settings tab; requires `GEMINI_API_KEY` in `.env.local`
-- 
+- **14 Voice Connect** — `types/voice.ts` (`VoiceParticipant`, `VoicePresenceState`), Liveblocks project-room `voiceState` presence + `VOICE_SIGNAL` broadcast WebRTC signaling, `lib/voice/webrtc-peer.ts` + `speaking-detector.ts`, `use-voice-connect.ts` (P2P mesh, Clerk avatars, mute/speaking sync), `voice-connect-controls.tsx` in workspace tab bar (Connect Voice / Mute / Leave Call + participant avatar HUD)
+
 
 ## In Progress
 
@@ -58,7 +59,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - `html` root uses `dark` class for shadcn `dark:` variant compatibility; `:root` holds dark token values only (no light theme)
 - Set `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, and `CLERK_SECRET_KEY` in `.env.local` (see `.env.example`); Prisma CLI reads root `.env` for `db:push` / migrate commands
 - Auth spec: `context/feature-spec/03-auth.md`
-- Landing page (`/`) is public; authenticated users are not auto-redirected away — nav/CTA links route signed-in users to their active workspace (`/workspace/[projectId]` or `/workspace`)
+- Landing page (`/`) is public for signed-out users; signed-in users are redirected to `/workspace`; Clerk sign-in/sign-up `fallbackRedirectUrl` is `/workspace` (no `forceRedirectUrl`, so protected-route return URLs are preserved when opening a project)
 - Clerk sign-in/sign-up restyled with `@clerk/themes` dark base + high-contrast token colors; sidebar logo "PRD to Code" above Dashboard
 - Run `npm run db:push` (or `npx prisma migrate dev`) after setting `DATABASE_URL` + `DIRECT_URL` to sync schema to Supabase
 - Database connection spec: `context/feature-spec/04-database-connection.md`
@@ -74,4 +75,5 @@ Update this file whenever the current phase, active feature, or implementation s
 - Landing polish: hero two-column layout with `HeroSidePreview` (fades/blurs out on scroll); eased scene transitions via `scene-easing.ts`; GSAP scrub + rAF lerp for smoother scroll-linked 3D; Launch Workspace CTA removed from hero
 - Context generation spec: `context/feature-spec/12-context-generation.md`; set `GEMINI_API_KEY` in `.env.local` (see `.env.example`); static context files (`code-standards`, `ai-workflow-rules`, `progress-tracker`) are injected without LLM calls; dynamic files (`project-overview`, `roadmap`, `ui-context`) use one Gemini completion with delimiter blocks
 - CLI sync spec: `context/feature-spec/13-cli-sync.md`; set `CLI_TOKEN_SECRET` in `.env.local`; build CLI with `cd packages/traceboard && npm run build`; local dev: `TRACEBOARD_API_URL=http://localhost:3000 node dist/index.js login`
+- Voice connect spec: `context/feature-spec/14-voice-connect.md`; WebRTC audio is client-only P2P (no server audio caching); voice presence + signaling on project Liveblocks room via `/api/liveblocks-auth`
 

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
-import { clerkAppearance } from "@/lib/clerk-appearance";
+import { AppClerkProvider } from "@/components/clerk-provider-boundary";
 
 export const metadata: Metadata = {
   title: "Traceboard",
@@ -24,7 +23,7 @@ export default function RootLayout({
         className="min-h-full flex flex-col"
         suppressHydrationWarning
       >
-        <ClerkProvider appearance={clerkAppearance}>{children}</ClerkProvider>
+        <AppClerkProvider>{children}</AppClerkProvider>
       </body>
     </html>
   );

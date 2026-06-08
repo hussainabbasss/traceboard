@@ -13,7 +13,7 @@ import {
   useIsEditorReady,
 } from "@liveblocks/react-blocknote";
 import { useEditorChange } from "@blocknote/react";
-import { useCallback, useEffect, useMemo, useRef, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { updateDocumentContent } from "@/app/actions/workspace";
 import { WorkspaceCommentTrigger } from "@/app/workspace/[projectId]/_components/workspace-comment-trigger";
@@ -34,9 +34,9 @@ function WorkspaceBlockEditor({
   documentId,
   initialContent,
 }: WorkspaceBlockEditorProps) {
-  const [, startTransition] = useTransition();
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const documentIdRef = useRef(documentId);
+  const wasEditorReadyRef = useRef(false);
   const { developerMode } = useWorkspacePreferences();
 
   const initialBlocks = useMemo(
@@ -54,8 +54,13 @@ function WorkspaceBlockEditor({
 
   const isEditorReady = useIsEditorReady();
 
+  if (isEditorReady) {
+    wasEditorReadyRef.current = true;
+  }
+
   useEffect(() => {
     documentIdRef.current = documentId;
+    wasEditorReadyRef.current = false;
 
     return () => {
       if (saveTimeoutRef.current) {
@@ -79,13 +84,11 @@ function WorkspaceBlockEditor({
           return;
         }
 
-        startTransition(async () => {
-          await updateDocumentContent(
-            projectId,
-            targetDocumentId,
-            JSON.stringify(blocks)
-          );
-
+        void updateDocumentContent(
+          projectId,
+          targetDocumentId,
+          JSON.stringify(blocks)
+        ).then(() => {
           if (developerMode) {
             console.debug("[workspace:document-save]", {
               documentId: targetDocumentId,
@@ -95,7 +98,7 @@ function WorkspaceBlockEditor({
         });
       }, 500);
     },
-    [developerMode, projectId, startTransition]
+    [developerMode, projectId]
   );
 
   useEditorChange((nextEditor) => {
@@ -109,7 +112,7 @@ function WorkspaceBlockEditor({
     }
   }, editor);
 
-  if (!isEditorReady) {
+  if (!wasEditorReadyRef.current && !isEditorReady) {
     return (
       <div className="flex h-full items-center justify-center bg-base text-secondary">
         Loading editor…

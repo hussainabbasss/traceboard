@@ -8,8 +8,7 @@ export default function SignUpPage() {
       <div className="flex w-full max-w-sm justify-center">
         <SignUp
           appearance={clerkAppearance}
-          fallbackRedirectUrl="/"
-          forceRedirectUrl="/"
+          fallbackRedirectUrl="/workspace"
         />
       </div>
     </main>

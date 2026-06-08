@@ -249,3 +249,53 @@ export const userButtonAppearance = {
     avatarBox: "h-8 w-8",
   },
 };
+
+export const userProfileAppearance = {
+  ...clerkAppearance,
+  elements: {
+    ...clerkAppearance.elements,
+    rootBox: {
+      width: "100%",
+      maxWidth: "56rem",
+    },
+    cardBox: {
+      width: "100%",
+      maxWidth: "56rem",
+    },
+    card: {
+      backgroundColor: colors.sidebar,
+      border: `1px solid ${colors.border}`,
+      boxShadow: "none",
+      width: "100%",
+      maxWidth: "56rem",
+    },
+    modalContent: {
+      backgroundColor: colors.sidebar,
+      border: `1px solid ${colors.border}`,
+      color: colors.textPrimary,
+      width: "100%",
+      maxWidth: "56rem",
+    },
+    profilePage: {
+      backgroundColor: colors.base,
+      color: colors.textPrimary,
+      width: "100%",
+    },
+    pageScrollBox: {
+      backgroundColor: colors.base,
+      color: colors.textPrimary,
+    },
+    profileSectionContent: {
+      color: colors.textPrimary,
+      width: "100%",
+    },
+    profileSectionTitleText: {
+      color: colors.textPrimary,
+      backgroundColor: "transparent",
+    },
+    profileSectionHeader: {
+      color: colors.textPrimary,
+      backgroundColor: "transparent",
+    },
+  },
+};

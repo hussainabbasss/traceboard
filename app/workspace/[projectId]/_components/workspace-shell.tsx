@@ -14,6 +14,7 @@ import { WorkspaceCanvas } from "@/app/workspace/[projectId]/_components/workspa
 import { WorkspaceDocumentClient } from "@/app/workspace/[projectId]/_components/workspace-document-client";
 import { WorkspaceEmptyState } from "@/app/workspace/[projectId]/_components/workspace-empty-state";
 import { WorkspaceSettingsTrigger } from "@/app/workspace/[projectId]/_components/workspace-settings-dialog";
+import { VoiceConnectControls } from "@/app/workspace/[projectId]/_components/voice-connect-controls";
 import { WorkspaceTabItem } from "@/app/workspace/[projectId]/_components/workspace-tab-item";
 import { Button } from "@/components/ui/button";
 import {
@@ -178,6 +179,7 @@ function WorkspaceShellContent({
         </div>
 
         <div className="flex shrink-0 items-center border-l border-default">
+          <VoiceConnectControls />
           <WorkspaceSettingsTrigger projectId={projectId} />
         </div>
       </div>
