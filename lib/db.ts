@@ -16,7 +16,8 @@ function createDb() {
 function isStalePrismaClient(client: PrismaClient): boolean {
   return (
     typeof client.workspaceState?.findUnique !== "function" ||
-    typeof client.document?.findMany !== "function"
+    typeof client.document?.findMany !== "function" ||
+    typeof client.contextGenerationSnapshot?.upsert !== "function"
   );
 }
 

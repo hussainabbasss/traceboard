@@ -1,35 +1,27 @@
 import "server-only";
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { EMPTY_PROGRESS_TRACKER } from "@/lib/context-config";
 
-const CONTEXT_DIR = join(process.cwd(), "context");
-
-function readContextFile(filename: string): string {
-  return readFileSync(join(CONTEXT_DIR, filename), "utf-8");
-}
-
-const AI_WORKFLOW_RULES_BASE = readContextFile("ai-workflow-rules.md");
-const CODE_STANDARDS_BASE = readContextFile("code-standards.md");
-
-function appendUserDirective(base: string, directive: string): string {
+function buildDirectiveFile(title: string, directive: string, fallback: string): string {
   const trimmed = directive.trim();
 
-  if (!trimmed) {
-    return base;
-  }
-
-  return `${base.trimEnd()}\n\n## Project-Specific Rules\n\n${trimmed}\n`;
+  return `# ${title}\n\n${trimmed || fallback}\n`;
 }
 
 export function buildStaticAiWorkflowRules(userDirective: string): string {
-  return appendUserDirective(AI_WORKFLOW_RULES_BASE, userDirective);
+  return buildDirectiveFile(
+    "Development Workflow",
+    userDirective,
+    "Define development workflow, scoping rules, and delivery approach for this project."
+  );
 }
 
 export function buildStaticCodeStandards(userDirective: string): string {
-  return appendUserDirective(CODE_STANDARDS_BASE, userDirective);
+  return buildDirectiveFile(
+    "Code Standards",
+    userDirective,
+    "Define implementation rules and conventions for this project."
+  );
 }
 
 export function buildStaticProgressTracker(): string {

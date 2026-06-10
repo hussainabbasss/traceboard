@@ -8,6 +8,7 @@ import {
   inviteUserToProject,
   type ProjectMemberSummary,
 } from "@/app/actions/collaboration";
+import { CliAuthPanel } from "@/app/workspace/[projectId]/_components/cli-auth-panel";
 import { ContextConfigurationPanel } from "@/app/workspace/[projectId]/_components/context-configuration-panel";
 import { EditorDialogContent } from "@/components/editor/editor-dialog";
 import { Button } from "@/components/ui/button";
@@ -109,8 +110,8 @@ function WorkspaceSettingsDialog({
         <DialogHeader>
           <DialogTitle className="text-primary">Project Settings</DialogTitle>
           <DialogDescription className="text-secondary">
-            Manage collaborators, context configuration, and workspace
-            preferences.
+            Manage collaborators, context configuration, CLI authentication, and
+            workspace preferences.
           </DialogDescription>
         </DialogHeader>
 
@@ -118,6 +119,7 @@ function WorkspaceSettingsDialog({
           <TabsList className="w-full">
             <TabsTrigger value="collaborators">Collaborators</TabsTrigger>
             <TabsTrigger value="context">Context Configuration</TabsTrigger>
+            <TabsTrigger value="developer">Developer CLI</TabsTrigger>
             <TabsTrigger value="workspace">Workspace Settings</TabsTrigger>
           </TabsList>
 
@@ -174,6 +176,10 @@ function WorkspaceSettingsDialog({
               projectId={projectId}
               active={open && activeTab === "context"}
             />
+          </TabsContent>
+
+          <TabsContent value="developer">
+            <CliAuthPanel />
           </TabsContent>
 
           <TabsContent value="workspace" className="space-y-4 pt-2">

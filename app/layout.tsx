@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 import { AppClerkProvider } from "@/components/clerk-provider-boundary";
+import { ToastProvider } from "@/lib/toast-context";
 
 export const metadata: Metadata = {
   title: "Traceboard",
@@ -23,7 +24,9 @@ export default function RootLayout({
         className="min-h-full flex flex-col"
         suppressHydrationWarning
       >
-        <AppClerkProvider>{children}</AppClerkProvider>
+        <AppClerkProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </AppClerkProvider>
       </body>
     </html>
   );

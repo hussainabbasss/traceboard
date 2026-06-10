@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { validateUserSession } from "@/lib/auth-helpers";
+import { upsertContextGenerationSnapshot } from "@/lib/context-generation-snapshot";
 import { fetchProjectCanvasSnapshots } from "@/lib/fetch-project-canvas";
 import { fetchProjectDocumentSnapshots } from "@/lib/fetch-project-documents";
 import { compileContextFiles } from "@/lib/generate-context";
@@ -55,6 +56,12 @@ export async function POST(request: Request) {
       documentSnapshots,
       promptParams: contextConfig.files,
     });
+
+    await upsertContextGenerationSnapshot(
+      projectId,
+      validation.session.userId,
+      result.files
+    );
 
     return NextResponse.json(result);
   } catch (error) {

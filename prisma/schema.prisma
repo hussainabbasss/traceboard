@@ -28,9 +28,10 @@ model Project {
 
   owner               User                 @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   members             ProjectMember[]
-  transformationRules TransformationRule[]
-  documents           Document[]
-  workspaceStates     WorkspaceState[]
+  transformationRules         TransformationRule[]
+  documents                   Document[]
+  workspaceStates             WorkspaceState[]
+  contextGenerationSnapshot   ContextGenerationSnapshot?
 
   @@index([ownerId])
 }
@@ -99,4 +100,22 @@ model TransformationRule {
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId])
+}
+
+model ContextGenerationSnapshot {
+  id              String   @id @default(cuid())
+  projectId       String   @unique
+  createdByUserId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  projectOverview String   @db.Text
+  roadmap         String   @db.Text
+  uiContext       String   @db.Text
+  codeStandards   String   @db.Text
+  aiWorkflowRules String   @db.Text
+  progressTracker String   @db.Text
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([createdByUserId])
 }
