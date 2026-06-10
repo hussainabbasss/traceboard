@@ -4,11 +4,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   BookOpen,
+  FileText,
   FolderKanban,
   KeyRound,
   Layers,
+  Network,
+  Sparkles,
   Terminal,
   Users,
+  Zap,
 } from "lucide-react";
 
 import {
@@ -112,9 +116,9 @@ export function DocumentationContent() {
           Documentation
         </h1>
         <p className="max-w-2xl text-base text-secondary">
-          Traceboard turns collaborative canvases and workspace documents into
-          AI-ready context files. This guide covers account setup, project
-          management, team collaboration, context generation, and local CLI sync.
+          Everything you need to scope products visually, align your team, and
+          ship AI-ready context into your editor — without hand-writing markdown
+          from scratch.
         </p>
       </header>
 
@@ -146,50 +150,188 @@ export function DocumentationContent() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-8">
-          <DocSection title="Getting started">
+        <TabsContent value="overview" className="space-y-10">
+          <DocSection title="What is Traceboard?">
             <p>
-              Traceboard uses <strong className="text-primary">Clerk</strong> for
-              authentication. When you sign up or log in, a synchronized{" "}
-              <code className="rounded bg-base px-1 py-0.5 font-mono text-xs text-primary">
-                User
-              </code>{" "}
-              record is created in PostgreSQL (via Supabase). Your Clerk user ID
-              is the same ID stored in the database and used for CLI
-              authentication.
+              <strong className="text-primary">Traceboard</strong> is a
+              collaborative workspace for product and engineering teams who
+              build with AI coding tools. Map your product on a visual canvas,
+              write specs in documents, and let Traceboard compile everything
+              into structured context files your AI editor actually understands.
+            </p>
+            <p>
+              Instead of copying PRDs into chat windows or maintaining a messy
+              folder of half-finished markdown, you work in one place — then
+              export a clean, consistent context bundle straight into your local
+              codebase.
             </p>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <InfoCard title="Account architecture">
-                <ul className="list-disc space-y-1 pl-4">
-                  <li>Credentials and sessions live in Clerk.</li>
-                  <li>
-                    Project ownership and memberships live in Supabase via
-                    Prisma.
-                  </li>
-                  <li>
-                    Canvas and document content sync through Liveblocks rooms.
-                  </li>
-                  <li>
-                    Compiled context snapshots persist in{" "}
-                    <code className="font-mono text-xs text-primary">
-                      ContextGenerationSnapshot
-                    </code>
-                    .
-                  </li>
-                </ul>
-              </InfoCard>
               <WorkspaceIllustration />
+              <ContextFilesIllustration />
             </div>
+          </DocSection>
 
+          <DocSection title="Why we built it">
+            <p>
+              Modern AI editors are only as good as the context you give them.
+              Most teams still bridge that gap manually: pasting requirements,
+              rewriting architecture notes, and hoping the model remembers your
+              conventions across sessions.
+            </p>
+            <p>That breaks down fast when:</p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>
+                Product thinking lives in FigJam, Notion, or scattered docs —
+                not where you code.
+              </li>
+              <li>
+                Every developer maintains their own version of{" "}
+                <code className="rounded bg-base px-1 py-0.5 font-mono text-xs text-primary">
+                  code-standards.md
+                </code>{" "}
+                and{" "}
+                <code className="rounded bg-base px-1 py-0.5 font-mono text-xs text-primary">
+                  project-overview.md
+                </code>
+                .
+              </li>
+              <li>
+                Teammates drift out of sync because nobody has a single source
+                of truth for scope, UI rules, or workflow constraints.
+              </li>
+              <li>
+                Context windows fill up with redundant copy-paste instead of
+                focused, reusable project knowledge.
+              </li>
+            </ul>
+            <p>
+              Traceboard exists to close that gap — turn messy early-stage
+              product work into a repeatable context system your whole team (and
+              your AI agents) can rely on.
+            </p>
+          </DocSection>
+
+          <DocSection title="What you get">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-lg border border-default bg-surface p-4">
+                <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-brand/15">
+                  <Network className="size-4 text-brand" />
+                </div>
+                <h3 className="text-sm font-medium text-primary">
+                  Visual product mapping
+                </h3>
+                <p className="mt-2 text-sm text-secondary">
+                  Sketch screens, flows, and system connections on a multiplayer
+                  canvas so architecture is visible — not buried in prose.
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-default bg-surface p-4">
+                <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-brand/15">
+                  <FileText className="size-4 text-brand" />
+                </div>
+                <h3 className="text-sm font-medium text-primary">
+                  Living documentation
+                </h3>
+                <p className="mt-2 text-sm text-secondary">
+                  Write PRDs, technical notes, and feature specs in workspace
+                  documents alongside your canvas — all in one project.
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-default bg-surface p-4">
+                <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-brand/15">
+                  <Sparkles className="size-4 text-brand" />
+                </div>
+                <h3 className="text-sm font-medium text-primary">
+                  One-click context compilation
+                </h3>
+                <p className="mt-2 text-sm text-secondary">
+                  Hit Convert to Context and Traceboard generates six markdown
+                  files tailored to your project — overview, roadmap, UI rules,
+                  standards, workflow, and progress tracking.
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-default bg-surface p-4">
+                <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-brand/15">
+                  <Users className="size-4 text-brand" />
+                </div>
+                <h3 className="text-sm font-medium text-primary">
+                  Built for teams
+                </h3>
+                <p className="mt-2 text-sm text-secondary">
+                  Invite collaborators, edit together in real time, and keep
+                  everyone aligned on the same scope before a single line of
+                  code ships.
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-default bg-surface p-4">
+                <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-brand/15">
+                  <Terminal className="size-4 text-brand" />
+                </div>
+                <h3 className="text-sm font-medium text-primary">
+                  Local editor sync
+                </h3>
+                <p className="mt-2 text-sm text-secondary">
+                  Pull your latest context into any repo with the Traceboard
+                  CLI — ready for Cursor, Copilot, or whatever agent you use.
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-default bg-surface p-4">
+                <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-brand/15">
+                  <Zap className="size-4 text-brand" />
+                </div>
+                <h3 className="text-sm font-medium text-primary">
+                  Less setup, more building
+                </h3>
+                <p className="mt-2 text-sm text-secondary">
+                  Stop writing boilerplate context by hand. Spend your time on
+                  features, not re-explaining your architecture every session.
+                </p>
+              </div>
+            </div>
+          </DocSection>
+
+          <DocSection title="How it works">
+            <p>
+              Traceboard follows a simple loop — scope visually, compile
+              context, code with confidence:
+            </p>
             <StepList
               steps={[
-                "Sign up or log in from the landing page.",
-                "Open /workspace to view your dashboard.",
-                "Create a project, add canvas and document assets, then configure context directives.",
-                "Generate a context snapshot and sync it locally with the CLI.",
+                "Create a project and invite your team.",
+                "Map the product on canvas and capture requirements in documents.",
+                "Set project rules in Context Configuration so output matches your standards.",
+                "Convert to Context to generate your six markdown files.",
+                "Sync to your local repo with the CLI and start prompting your AI editor.",
               ]}
             />
+            <InfoCard title="Bring your own editor">
+              <p>
+                Traceboard does not replace your IDE. It feeds it — giving
+                Cursor, VS Code, or any AI-assisted workflow the structured
+                project memory it needs to generate accurate, on-scope code.
+              </p>
+            </InfoCard>
+          </DocSection>
+
+          <DocSection title="Quick start">
+            <StepList
+              steps={[
+                "Sign up free and open your workspace dashboard.",
+                "Create your first project with + New Project.",
+                "Add a canvas and a document — even rough notes are enough to start.",
+                "Open Project Settings → Context Configuration and click Convert to Context.",
+                "Copy files from the preview or sync them locally with traceboard-cli.",
+              ]}
+            />
+            <div className="pt-2">
+              <TerminalCommand command="npm i -g traceboard-cli" />
+            </div>
           </DocSection>
         </TabsContent>
 
