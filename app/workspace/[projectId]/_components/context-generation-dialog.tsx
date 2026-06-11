@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Sparkles } from "lucide-react";
+import { Check, Copy, Loader2, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { TerminalCommand } from "@/components/landing/terminal-command";
@@ -22,26 +22,111 @@ import {
 import { cn } from "@/lib/utils";
 
 const COMPILATION_PHASES = [
-  { threshold: 20, label: "Gathering Canvas Nodes..." },
-  { threshold: 40, label: "Bundling Workspace Settings..." },
-  { threshold: 75, label: "Compiling Semantic Context Layers..." },
-  { threshold: 95, label: "Parsing AI Response..." },
+  { threshold: 0, label: "Gathering Canvas Nodes..." },
+  { threshold: 20, label: "Bundling Workspace Settings..." },
+  { threshold: 40, label: "Compiling Semantic Context Layers..." },
+  { threshold: 75, label: "Parsing AI Response..." },
 ] as const;
 
-function progressBarBlocks(percent: number): string {
-  const filled = Math.round(percent / 10);
-  const empty = 10 - filled;
-  return `[${"█".repeat(filled)}${"░".repeat(empty)}]`;
-}
-
-function phaseLabel(percent: number): string {
+function phaseIndex(percent: number): number {
   for (let index = COMPILATION_PHASES.length - 1; index >= 0; index -= 1) {
     if (percent >= COMPILATION_PHASES[index].threshold) {
-      return COMPILATION_PHASES[index].label;
+      return index;
     }
   }
 
-  return COMPILATION_PHASES[0].label;
+  return 0;
+}
+
+function phaseLabel(percent: number): string {
+  return COMPILATION_PHASES[phaseIndex(percent)].label;
+}
+
+interface CompilationProgressProps {
+  progress: number;
+}
+
+function CompilationProgress({ progress }: CompilationProgressProps) {
+  const activePhase = phaseIndex(progress);
+  const roundedProgress = Math.round(progress);
+
+  return (
+    <div className="relative overflow-hidden rounded-xl border border-default bg-surface p-5">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand/10 via-transparent to-ai/10"
+      />
+
+      <div className="relative space-y-5">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/15 ring-1 ring-brand/30">
+            <Loader2
+              className="h-5 w-5 animate-spin text-brand"
+              aria-hidden
+            />
+          </div>
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-sm font-medium text-primary">
+              Compiling project context
+            </p>
+            <p className="text-sm text-secondary">{phaseLabel(progress)}</p>
+          </div>
+          <span className="shrink-0 font-mono text-sm tabular-nums text-brand">
+            {roundedProgress}%
+          </span>
+        </div>
+
+        <div
+          className="h-2 overflow-hidden rounded-full bg-base ring-1 ring-default/60"
+          role="progressbar"
+          aria-valuenow={roundedProgress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Context compilation progress"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-brand to-ai transition-[width] duration-200 ease-out"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        <ol className="space-y-2">
+          {COMPILATION_PHASES.map((phase, index) => {
+            const isComplete = index < activePhase;
+            const isActive = index === activePhase;
+
+            return (
+              <li
+                key={phase.label}
+                className={cn(
+                  "flex items-center gap-2.5 text-xs transition-colors",
+                  isComplete && "text-secondary",
+                  isActive && "text-primary",
+                  !isComplete && !isActive && "text-secondary/50"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                    isComplete && "border-brand/40 bg-brand/15 text-brand",
+                    isActive && "border-brand bg-brand/20 text-brand",
+                    !isComplete && !isActive && "border-default bg-base"
+                  )}
+                >
+                  {isComplete ? (
+                    <Check className="h-3 w-3" aria-hidden />
+                  ) : isActive ? (
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" />
+                  ) : null}
+                </span>
+                {phase.label}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  );
 }
 
 interface ContextGenerationDialogProps {
@@ -222,26 +307,7 @@ function ContextGenerationDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {status === "loading" ? (
-          <div className="space-y-3 rounded-lg border border-default bg-surface p-4">
-            <p className="font-mono text-sm text-primary">
-              {progressBarBlocks(progress)} {Math.round(progress)}%{" "}
-              {phaseLabel(progress)}
-            </p>
-            <div
-              className="h-2 overflow-hidden rounded-full bg-base"
-              role="progressbar"
-              aria-valuenow={Math.round(progress)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="h-full rounded-full bg-brand transition-[width] duration-150 ease-out"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-        ) : null}
+        {status === "loading" ? <CompilationProgress progress={progress} /> : null}
 
         {status === "error" ? (
           <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">

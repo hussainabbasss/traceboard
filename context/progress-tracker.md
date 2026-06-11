@@ -4,12 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Workspace Document Experience
+- Billing integration and subscription enforcement
 
 ## Current Goal
 
-- Canvas template import from static blueprints
-- Trigger.dev AI design generation writing back to Liveblocks canvas storage
+- Clerk Billing session-claim enforcement across server, UI, and CLI
 
 ## Completed
 
@@ -30,7 +29,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - **15 Overview UI** — `/workspace` overview dashboard when no project is open: `workspace-overview-dashboard.tsx` (Welcome back header, recent owned-project cards with purple hover, shared-with-me cards with emerald hover + owner badge, dashed empty state for shared section), `getOverviewPersonalProjectsForCurrentUser()` + `getOverviewSharedProjectsForCurrentUser()` in `lib/projects.ts`; unmounts automatically when navigating to `/workspace/[projectId]`
 - **16 CLI Auth UI** — `Developer CLI` tab in project settings (`cli-auth-panel.tsx`): Clerk `useUser()` ID as read-only CLI token with password/text eye toggle, copy-to-clipboard + `ToastProvider` success toast, onboarding callout with `npm i -g traceboard-cli` + `traceboard init` via `TerminalCommand`
 - **17 Documentation** — `/docs` tabbed documentation page (`documentation-content.tsx`, `docs-illustrations.tsx`): expanded guide covering getting started, projects, collaboration, context engine, CLI auth, and local sync with UI mockup illustrations
-
+- **18 UI Improvements** — single plus icon on New Project button; workspace search dropdown below navbar input (sidebar projects stay visible); Traceboard `logo.png` on landing nav; dashed create-project tile on overview grid; create-project dialog padding + readable disabled confirm button; `/docs` CLI section updated with `npm i -g traceboard-cli`, `traceboard init`, and `traceboard projects`; context generation loading UI redesigned with phased step list and gradient progress bar
+- **19 Billing UI** — `/workspace/billing` dashboard with subscription summary, 3-column plans matrix, Clerk `usePaymentAttempts` billing history, pay-first Team upgrade flow (checkout before org creation on billing page), and public `/pricing` page
+- **20 Organization** — org-aware overview header with brand mark + team roster (4-member inline limit, overflow dropdown, admin-only invite controls); Hobby plan limit raised to 3 projects; OrganizationSwitcher in sidebar (create-organization action hidden; org creation after Team checkout on billing page)
+- **21 Billing Integration** — `lib/billing-session.ts` + `lib/billing-entitlements.ts` resolve Clerk subscription item entitlements (active, canceling-until-period-end, inactive); paid benefits revoke after `period_end`; JWT/API enforcement across server, UI, and CLI
 
 ## In Progress
 
@@ -56,6 +58,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Context configuration stored in `TransformationRule.promptParams` (files 1–5) and `TransformationRule.styleProperties` (generated `progress-tracker` + `roadmap` artifacts)
 - Context generation output stored in `ContextGenerationSnapshot` (6 markdown TEXT columns, `projectId` unique — upserted on each **Convert to Context** run)
 - Context generation static files (`code-standards`, `ai-workflow-rules`, `progress-tracker`) are built from user project directives and neutral templates only — never read from the repo `context/` or `context/feature-spec/` directories
+- Subscription tiers map from Clerk JWT claims (`free_user`, `pro_plan`, `pro_user`, `team_org`, `team_agency_plan`) to internal plan IDs (`hobby`, `pro`, `team`); free personal workspaces (`free_user`) cap at 3 active projects with `orgId: null`
 
 ## Session Notes
 
@@ -84,4 +87,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Overview UI spec: `context/feature-spec/15-overview-UI.md`; `/workspace` renders `WorkspaceOverviewDashboard` with owned vs shared project queries; cards link to `/workspace/[projectId]`
 - CLI auth UI spec: `context/feature-spec/16-CLI-auth-implementation.md`; Project Settings → Developer CLI tab exposes Clerk user ID as CLI token; `lib/toast-context.tsx` provides app-wide copy notifications
 - Documentation spec: `context/feature-spec/17-documentation.md`; public `/docs` route uses six-tab layout with expanded product guide and inline UI illustrations
-
+- UI improvements spec: `context/feature-spec/18-UI-imporvements.md`; workspace search + create-project flows share `WorkspaceUiProvider` in `editor-shell.tsx`; landing nav uses `/logo.png`
+- Billing UI spec: `context/feature-spec/19-biling-ui.md`; `/workspace/billing` + public `/pricing`; run `npm run db:push` after pulling `Project.orgId` schema change
+- Organization spec: `context/feature-spec/20-organization.md`; team roster on overview with admin-only CRUD; Hobby limit is 3 personal projects
+- Billing integration spec: `context/feature-spec/21-billing-integration.md`; configure Clerk session token claims with `billing.plan` + `billing.status`; CLI routes at `/api/cli/workspaces`; customer portal at `/user/billing`

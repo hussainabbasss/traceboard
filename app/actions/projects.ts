@@ -5,6 +5,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { initializeProjectContextConfig } from "@/app/actions/context-config";
+import {
+  getBillingSession,
+  shouldEnforcePersonalProjectLimit,
+} from "@/lib/billing-session";
+import { HOBBY_PROJECT_LIMIT } from "@/lib/billing-plans";
 import { db } from "@/lib/db";
 import { userCanManageProject } from "@/lib/projects";
 
@@ -26,17 +31,40 @@ class ForbiddenError extends Error {
   }
 }
 
-export async function createProject(name: string) {
-  const { userId } = await auth();
+class ProjectLimitError extends Error {
+  readonly status = 403;
 
-  if (!userId) {
+  constructor(limit = HOBBY_PROJECT_LIMIT) {
+    super(
+      `Hobby tier project limit reached. Upgrade to Pro or deploy a Team Workspace.`
+    );
+    this.name = "ProjectLimitError";
+  }
+}
+
+export async function createProject(name: string) {
+  const billingSession = await getBillingSession();
+
+  if (!billingSession) {
     throw new UnauthorizedError();
   }
+
+  const { userId, orgId, planId } = billingSession;
 
   const trimmedName = name.trim();
 
   if (!trimmedName) {
     throw new Error("Project name is required");
+  }
+
+  if (shouldEnforcePersonalProjectLimit(orgId, planId, billingSession.isActive)) {
+    const personalProjectCount = await db.project.count({
+      where: { ownerId: userId, orgId: null },
+    });
+
+    if (personalProjectCount >= HOBBY_PROJECT_LIMIT) {
+      throw new ProjectLimitError(HOBBY_PROJECT_LIMIT);
+    }
   }
 
   const clerkUser = await currentUser();
@@ -53,6 +81,7 @@ export async function createProject(name: string) {
     data: {
       name: trimmedName,
       ownerId: userId,
+      orgId: orgId ?? null,
     },
     select: { id: true, name: true },
   });

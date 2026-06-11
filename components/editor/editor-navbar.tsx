@@ -6,9 +6,13 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  WorkspaceSearchBox,
+  type ProjectRow,
+} from "@/components/editor/workspace-search-box";
 import {
   userButtonAppearance,
   userProfileAppearance,
@@ -20,6 +24,7 @@ interface EditorNavbarProps {
   onSidebarToggle: () => void;
   projectName: string;
   activeAssetName: string;
+  projects: ProjectRow[];
   useMenuIcon?: boolean;
   className?: string;
 }
@@ -29,9 +34,14 @@ function EditorNavbar({
   onSidebarToggle,
   projectName,
   activeAssetName,
+  projects,
   useMenuIcon = false,
   className,
 }: EditorNavbarProps) {
+  const pathname = usePathname();
+  const resolvedAssetName =
+    pathname === "/workspace/billing" ? "Billing" : activeAssetName;
+
   return (
     <header
       className={cn(
@@ -65,17 +75,12 @@ function EditorNavbar({
           <span className="text-secondary" aria-hidden="true">
             &gt;
           </span>
-          <span className="truncate text-secondary">{activeAssetName}</span>
+          <span className="truncate text-secondary">{resolvedAssetName}</span>
         </nav>
       </div>
 
       <div className="hidden w-full max-w-md px-4 md:block">
-        <Input
-          type="search"
-          placeholder="Search workspace..."
-          aria-label="Search workspace"
-          className="rounded-lg"
-        />
+        <WorkspaceSearchBox projects={projects} />
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
@@ -83,6 +88,7 @@ function EditorNavbar({
           <UserButton
             appearance={userButtonAppearance}
             userProfileProps={{ appearance: userProfileAppearance }}
+            afterSignOutUrl="/"
           />
         </ClerkLoaded>
       </div>

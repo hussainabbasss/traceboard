@@ -28,7 +28,7 @@ export async function getLandingAuthState(): Promise<LandingAuthState> {
   return {
     isSignedIn: true,
     workspaceHref,
-    signInHref: workspaceHref,
-    signUpHref: workspaceHref,
+    signInHref: "/sign-in",
+    signUpHref: "/sign-up",
   };
 }

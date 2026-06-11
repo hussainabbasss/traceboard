@@ -299,3 +299,74 @@ export const userProfileAppearance = {
     },
   },
 };
+
+export const organizationSwitcherAppearance = {
+  ...clerkAppearance,
+  elements: {
+    ...clerkAppearance.elements,
+    organizationSwitcherPopoverActionButton__createOrganization: {
+      display: "none",
+    },
+  },
+};
+
+export const organizationProfileAppearance = {
+  ...clerkAppearance,
+  elements: {
+    ...clerkAppearance.elements,
+    rootBox: {
+      width: "100%",
+      maxWidth: "56rem",
+    },
+    cardBox: {
+      width: "100%",
+      maxWidth: "56rem",
+    },
+    card: {
+      backgroundColor: colors.sidebar,
+      border: `1px solid ${colors.border}`,
+      boxShadow: "none",
+      width: "100%",
+      maxWidth: "56rem",
+    },
+    modalContent: {
+      backgroundColor: colors.sidebar,
+      border: `1px solid ${colors.border}`,
+      color: colors.textPrimary,
+      width: "100%",
+      maxWidth: "56rem",
+    },
+    page: {
+      backgroundColor: colors.base,
+      color: colors.textPrimary,
+      width: "100%",
+    },
+    pageScrollBox: {
+      backgroundColor: colors.base,
+      color: colors.textPrimary,
+      width: "100%",
+    },
+    scrollBox: {
+      backgroundColor: colors.base,
+      color: colors.textPrimary,
+      width: "100%",
+    },
+    profilePage: {
+      backgroundColor: colors.base,
+      color: colors.textPrimary,
+      width: "100%",
+    },
+    profileSectionContent: {
+      color: colors.textPrimary,
+      width: "100%",
+    },
+    profileSectionTitleText: {
+      color: colors.textPrimary,
+      backgroundColor: "transparent",
+    },
+    profileSectionHeader: {
+      color: colors.textPrimary,
+      backgroundColor: "transparent",
+    },
+  },
+};

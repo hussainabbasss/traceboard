@@ -5,6 +5,7 @@ import { WorkspaceRoomProvider } from "@/app/workspace/[projectId]/_components/r
 import { EditorShell } from "@/components/editor/editor-shell";
 import { SidebarProvider } from "@/components/editor/sidebar-context";
 import {
+  getPersonalProjectCountForCurrentUser,
   getProjectForCurrentUser,
   getProjectsForCurrentUser,
 } from "@/lib/projects";
@@ -20,11 +21,13 @@ export default async function ProjectWorkspaceLayout({
   params,
 }: ProjectWorkspaceLayoutProps) {
   const { projectId } = await params;
-  const [projects, project, workspaceSession] = await Promise.all([
-    getProjectsForCurrentUser(),
-    getProjectForCurrentUser(projectId),
-    getWorkspaceSession(projectId),
-  ]);
+  const [projects, project, workspaceSession, ownedProjectCount] =
+    await Promise.all([
+      getProjectsForCurrentUser(),
+      getProjectForCurrentUser(projectId),
+      getWorkspaceSession(projectId),
+      getPersonalProjectCountForCurrentUser(),
+    ]);
 
   if (!project) {
     redirect("/workspace");
@@ -37,6 +40,7 @@ export default async function ProjectWorkspaceLayout({
     <SidebarProvider defaultOpen={false} overlayMode>
       <EditorShell
         projects={projects}
+        ownedProjectCount={ownedProjectCount}
         projectName={project.name}
         activeAssetName={activeAssetName}
       >

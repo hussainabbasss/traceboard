@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -18,11 +19,15 @@ export function LandingNav({ auth, className }: LandingNavProps) {
       )}
     >
       <nav className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="text-lg font-medium tracking-tight text-primary"
-        >
-          traceboard
+        <Link href="/" className="flex items-center">
+          <Image
+            src="/logo.png"
+            alt="Traceboard"
+            width={1432}
+            height={459}
+            className="h-7 w-auto"
+            priority
+          />
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -34,6 +39,15 @@ export function LandingNav({ auth, className }: LandingNavProps) {
             className="text-secondary hover:text-primary"
           >
             Docs
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/pricing" />}
+            className="text-secondary hover:text-primary"
+          >
+            Pricing
           </Button>
           <Button
             variant="outline"

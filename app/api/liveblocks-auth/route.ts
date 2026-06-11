@@ -3,6 +3,7 @@ import { Liveblocks } from "@liveblocks/node";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
+import { userCanAccessProject } from "@/lib/projects";
 import { userColorFromId } from "@/lib/user-colors";
 
 const liveblocks = new Liveblocks({
@@ -11,35 +12,18 @@ const liveblocks = new Liveblocks({
 
 async function userHasProjectAccess(
   userId: string,
-  projectId: string
+  projectId: string,
+  orgId?: string | null
 ): Promise<boolean> {
-  const member = await db.projectMember.findUnique({
-    where: {
-      projectId_userId: {
-        projectId,
-        userId,
-      },
-    },
-    select: { projectId: true },
-  });
-
-  if (member) {
-    return true;
-  }
-
-  const isOwner = await db.project.findFirst({
-    where: { id: projectId, ownerId: userId },
-    select: { id: true },
-  });
-
-  return isOwner !== null;
+  return userCanAccessProject(userId, projectId, orgId);
 }
 
 async function userHasRoomAccess(
   userId: string,
-  room: string
+  room: string,
+  orgId?: string | null
 ): Promise<boolean> {
-  if (await userHasProjectAccess(userId, room)) {
+  if (await userHasProjectAccess(userId, room, orgId)) {
     return true;
   }
 
@@ -52,11 +36,11 @@ async function userHasRoomAccess(
     return false;
   }
 
-  return userHasProjectAccess(userId, document.projectId);
+  return userHasProjectAccess(userId, document.projectId, orgId);
 }
 
 export async function POST(request: Request) {
-  const { userId } = await auth();
+  const { userId, orgId } = await auth();
 
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -75,7 +59,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Room is required" }, { status: 400 });
   }
 
-  const hasAccess = await userHasRoomAccess(userId, room);
+  const hasAccess = await userHasRoomAccess(userId, room, orgId);
 
   if (!hasAccess) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });

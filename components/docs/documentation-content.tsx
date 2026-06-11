@@ -554,6 +554,39 @@ export function DocumentationContent() {
         </TabsContent>
 
         <TabsContent value="cli-sync" className="space-y-8">
+          <DocSection title="CLI commands">
+            <p>
+              Install the Traceboard CLI globally, authenticate with your
+              workspace token, and list every personal and shared project from
+              the terminal.
+            </p>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              <CliIllustration />
+              <div className="space-y-4">
+                <TerminalCommand command="npm i -g traceboard-cli" />
+                <TerminalCommand command="traceboard init" />
+                <TerminalCommand command="traceboard projects" />
+                <InfoCard title="Command reference">
+                  <ul className="list-disc space-y-1 pl-4">
+                    <li>
+                      <code className="font-mono text-xs text-primary">
+                        traceboard init
+                      </code>{" "}
+                      — verify your auth token and save CLI credentials.
+                    </li>
+                    <li>
+                      <code className="font-mono text-xs text-primary">
+                        traceboard projects
+                      </code>{" "}
+                      — list all personal and shared workspace projects.
+                    </li>
+                  </ul>
+                </InfoCard>
+              </div>
+            </div>
+          </DocSection>
+
           <DocSection title="Local workspace sync">
             <p>
               After authenticating, pull your latest context snapshot into any
@@ -567,8 +600,6 @@ export function DocumentationContent() {
             <div className="grid gap-6 lg:grid-cols-2">
               <CliIllustration />
               <div className="space-y-4">
-                <TerminalCommand command="npm i -g traceboard-cli" />
-                <TerminalCommand command="traceboard init" />
                 <InfoCard title="What happens during init">
                   <ul className="list-disc space-y-1 pl-4">
                     <li>CLI prompts for your authentication token.</li>

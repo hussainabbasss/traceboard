@@ -54,16 +54,27 @@ export async function getProjectForUserId(
 }
 
 export async function getProjectsForCurrentUser(): Promise<ProjectSummary[]> {
-  const { userId } = await auth();
+  const { userId, orgId } = await auth();
 
   if (!userId) {
     return [];
   }
 
   try {
+    if (orgId) {
+      return await db.project.findMany({
+        where: { orgId },
+        select: { id: true, name: true },
+        orderBy: { updatedAt: "desc" },
+      });
+    }
+
     return await db.project.findMany({
       where: {
-        OR: [{ ownerId: userId }, { members: { some: { userId } } }],
+        OR: [
+          { ownerId: userId, orgId: null },
+          { members: { some: { userId } } },
+        ],
       },
       select: { id: true, name: true },
       orderBy: { updatedAt: "desc" },
@@ -73,21 +84,60 @@ export async function getProjectsForCurrentUser(): Promise<ProjectSummary[]> {
   }
 }
 
+export async function userCanAccessProject(
+  userId: string,
+  projectId: string,
+  orgId?: string | null
+): Promise<boolean> {
+  const project = await db.project.findUnique({
+    where: { id: projectId },
+    select: {
+      ownerId: true,
+      orgId: true,
+      members: {
+        where: { userId },
+        select: { userId: true },
+      },
+    },
+  });
+
+  if (!project) {
+    return false;
+  }
+
+  if (project.ownerId === userId) {
+    return true;
+  }
+
+  if (project.members.length > 0) {
+    return true;
+  }
+
+  if (project.orgId && orgId && project.orgId === orgId) {
+    return true;
+  }
+
+  return false;
+}
+
 export async function getProjectForCurrentUser(
   projectId: string
 ): Promise<ProjectSummary | null> {
-  const { userId } = await auth();
+  const { userId, orgId } = await auth();
 
   if (!userId) {
     return null;
   }
 
   try {
-    return await db.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [{ ownerId: userId }, { members: { some: { userId } } }],
-      },
+    const hasAccess = await userCanAccessProject(userId, projectId, orgId);
+
+    if (!hasAccess) {
+      return null;
+    }
+
+    return await db.project.findUnique({
+      where: { id: projectId },
       select: { id: true, name: true },
     });
   } catch {
@@ -98,15 +148,23 @@ export async function getProjectForCurrentUser(
 export async function getOverviewPersonalProjectsForCurrentUser(): Promise<
   OverviewPersonalProject[]
 > {
-  const { userId } = await auth();
+  const { userId, orgId } = await auth();
 
   if (!userId) {
     return [];
   }
 
   try {
+    if (orgId) {
+      return await db.project.findMany({
+        where: { orgId },
+        select: { id: true, name: true, updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+      });
+    }
+
     return await db.project.findMany({
-      where: { ownerId: userId },
+      where: { ownerId: userId, orgId: null },
       select: { id: true, name: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
     });
@@ -115,12 +173,28 @@ export async function getOverviewPersonalProjectsForCurrentUser(): Promise<
   }
 }
 
-export async function getOverviewSharedProjectsForCurrentUser(): Promise<
-  OverviewSharedProject[]
-> {
+export async function getPersonalProjectCountForCurrentUser(): Promise<number> {
   const { userId } = await auth();
 
   if (!userId) {
+    return 0;
+  }
+
+  try {
+    return await db.project.count({
+      where: { ownerId: userId, orgId: null },
+    });
+  } catch {
+    return 0;
+  }
+}
+
+export async function getOverviewSharedProjectsForCurrentUser(): Promise<
+  OverviewSharedProject[]
+> {
+  const { userId, orgId } = await auth();
+
+  if (!userId || orgId) {
     return [];
   }
 
@@ -129,6 +203,7 @@ export async function getOverviewSharedProjectsForCurrentUser(): Promise<
       where: {
         members: { some: { userId } },
         ownerId: { not: userId },
+        orgId: null,
       },
       select: {
         id: true,

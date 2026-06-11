@@ -34,7 +34,7 @@ function EditorDialogContent({
       <DialogPrimitive.Popup
         data-slot="editor-dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-xl bg-popover p-6 text-sm ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}
@@ -93,12 +93,12 @@ function EditorDialogActions({
   confirmDisabled = false,
 }: EditorDialogActionsProps) {
   return (
-    <DialogFooter className="border-0 bg-transparent p-0 sm:justify-end">
+    <DialogFooter className="mt-1 gap-3 border-0 bg-transparent p-0 sm:justify-end">
       <DialogClose render={<Button variant="outline" onClick={onCancel} />}>
         {cancelLabel}
       </DialogClose>
       <Button
-        className="bg-brand text-primary hover:bg-brand/90"
+        className="rounded-xl bg-brand text-primary-foreground hover:bg-brand/90 disabled:bg-brand/50 disabled:text-primary-foreground/90 disabled:opacity-100"
         disabled={confirmDisabled}
         onClick={onConfirm}
       >
